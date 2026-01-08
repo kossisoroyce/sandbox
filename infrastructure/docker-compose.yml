@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  control-plane:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.control-plane
+    ports:
+      - "8000:8000"
+    environment:
+      - ORCHESTRATOR_URL=http://orchestrator:8001
+    networks:
+      - sbaas-net
+
+  orchestrator:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.orchestrator
+    ports:
+      - "8001:8001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock # Required for DockerScheduler
+    networks:
+      - sbaas-net
+
+  # In a real scenario, the orchestrator spawns runtime containers dynamically.
+  # We include one here just to verify it builds and for manual testing.
+  runtime-test:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.runtime
+    profiles: ["test"]
+    networks:
+      - sbaas-net
+
+networks:
+  sbaas-net:
+    driver: bridge
